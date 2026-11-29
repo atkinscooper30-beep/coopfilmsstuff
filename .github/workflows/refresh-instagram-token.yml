@@ -1,0 +1,31 @@
+name: Renew Instagram authorization
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11 4 1 * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coopfilmsstuff-production
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh and securely replace the repository secret
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.TOKEN_SECRET_WRITER }}
+          GH_REPO: ${{ github.repository }}
+        run: python .github/scripts/refresh_instagram_token.py

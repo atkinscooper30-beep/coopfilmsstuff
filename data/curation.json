@@ -1,0 +1,8 @@
+{
+  "minimumScore": 82,
+  "maxImages": 30,
+  "maxPerCategory": 10,
+  "duplicateDistance": 6,
+  "maxNewAnalyses": 40,
+  "featuredCount": 6
+}
