@@ -1,8 +1,8 @@
 # Coopfilmsstuff
 
-A cinematic photography and filmmaking portfolio for **@coopfilmsstuff**, built with React, Vite, Three.js and GSAP. GitHub Pages serves the website; GitHub Actions can fetch authorized Instagram media, assess photographs with a vision model, and publish a curated selection.
+A cinematic photography and filmmaking portfolio for **@coopfilmsstuff**, built with React, Vite, Three.js and GSAP. The website is hosted on GitHub Pages; GitHub Actions can fetch authorized Instagram media, assess photographs with a vision model, and publish a curated selection.
 
-**Connection status:** the source can be built locally. A live GitHub repository, GitHub Pages deployment and Instagram authorization must be verified separately; no successful connection or live synchronization is implied by this README. The initial catalog contains no invented portfolio photographs. Supplied reference footage informs the design and is not presented as Coopfilmsstuff client work.
+**Connection status:** the source is uploaded to [atkinscooper30-beep/coopfilmsstuff](https://github.com/atkinscooper30-beep/coopfilmsstuff), and the [website is live](https://atkinscooper30-beep.github.io/coopfilmsstuff/). GitHub Actions deployment and public HTTP asset checks passed on December 1, 2026. Instagram authorization and live synchronization remain unconfigured. The initial catalog contains no invented portfolio photographs. Supplied reference footage informs the design and is not presented as Coopfilmsstuff client work.
 
 ## Local development
 
@@ -23,9 +23,9 @@ The production output is `dist/`. Set `VITE_BASE_PATH=/repository-name/` when bu
 
 ## Connect and publish
 
-Follow [the setup guide](docs/SETUP.md) to create the GitHub repository, enable Pages, authorize the Instagram account, choose a vision model, and store credentials as GitHub Secrets. The website never receives Instagram or vision API credentials.
+Follow [the setup guide](docs/SETUP.md) to authorize the Instagram account, choose a vision model, store credentials as GitHub Secrets, and enable scheduled updates. Repository creation and Pages setup are already complete for the linked repository. The website never receives Instagram or vision API credentials.
 
-The `Publish portfolio` workflow runs on pushes to `main`. Its scheduled run checks Instagram approximately every six hours. For a manual sync, open **Actions → Publish portfolio → Run workflow**, and enable **Fetch Instagram and curate new photographs before publishing**. Ordinary manual deployment leaves that checkbox off.
+The `Publish portfolio` workflow runs on pushes to `main`. Scheduled Instagram checks remain off until the repository variable `INSTAGRAM_SYNC_ENABLED` is set to `true`; once enabled, they run approximately every six hours. Disabled schedules skip synchronization, build and deployment. For a manual sync, open **Actions → Publish portfolio → Run workflow**, and enable **Fetch Instagram and curate new photographs before publishing**. Ordinary manual deployment leaves that checkbox off. Explicit manual sync still runs credential checks even when scheduled checks are disabled. Monthly token renewal is separately controlled by `INSTAGRAM_TOKEN_RENEWAL_ENABLED=true`; see the setup guide.
 
 ## How curation works
 

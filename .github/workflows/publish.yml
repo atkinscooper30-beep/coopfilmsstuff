@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   synchronize:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.synchronize)
+    if: (github.event_name == 'schedule' && vars.INSTAGRAM_SYNC_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.synchronize)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -64,7 +64,7 @@ jobs:
       contents: read
       pages: read
     needs: synchronize
-    if: ${{ !cancelled() && (needs.synchronize.result == 'success' || needs.synchronize.result == 'skipped') }}
+    if: ${{ !cancelled() && (needs.synchronize.result == 'success' || (github.event_name != 'schedule' && needs.synchronize.result == 'skipped')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

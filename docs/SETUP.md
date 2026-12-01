@@ -1,6 +1,8 @@
 # Connect the accounts and publish
 
-## 1. Create the GitHub repository
+## 1. GitHub repository and Pages
+
+The project is already uploaded to [atkinscooper30-beep/coopfilmsstuff](https://github.com/atkinscooper30-beep/coopfilmsstuff), and Pages is enabled. Deployment verification is in progress. Reuse this repository; the creation commands below are only for a new installation.
 
 Use an authenticated GitHub CLI session. Never paste a GitHub token into source code or chat.
 
@@ -25,7 +27,7 @@ In **Settings → Pages → Build and deployment**, choose **GitHub Actions**. T
 gh api --method POST repos/OWNER/coopfilmsstuff/pages -f build_type=workflow
 ```
 
-Use `--method PUT` if Pages already exists. Repository or organization policy may require an administrator to enable Pages or Actions writes. The workflow's `github-pages` environment must permit deployments from `main`.
+Use `--method PUT` if Pages already exists. Creating a Pages site through a GitHub App or fine-grained token requires both Pages and Administration write permissions. The default workflow `GITHUB_TOKEN` cannot bootstrap it. If an integration lacks those permissions, the repository owner can choose **GitHub Actions** in [Pages settings](https://github.com/atkinscooper30-beep/coopfilmsstuff/settings/pages), including from a phone browser. Repository or organization policy may require an administrator to enable Pages or Actions writes. The workflow's `github-pages` environment must permit deployments from `main`.
 
 Push changes to `main` or manually run **Publish portfolio** with synchronization unchecked. The workflow builds the application and deploys the generated Pages artifact. Read the deployment's returned URL instead of assuming success from a push. Custom domains can be configured through GitHub Pages later; they are not required.
 
@@ -69,6 +71,8 @@ Add these **repository variables**:
 | `VISION_API_URL` | OpenAI-compatible base URL; defaults to `https://api.openai.com/v1` |
 | `VISION_MODEL` | Exact image-capable model identifier; required |
 | `INSTAGRAM_API_VERSION` | Defaults to `v27.0`; review Meta version support before changing |
+| `INSTAGRAM_SYNC_ENABLED` | Set to `true` only after a successful manual sync to enable six-hour scheduled checks; unset or `false` skips them |
+| `INSTAGRAM_TOKEN_RENEWAL_ENABLED` | Set to `true` only after a successful manual token renewal to enable monthly renewal; unset or `false` skips it |
 
 The CLI can set secrets through its hidden prompt:
 
@@ -83,7 +87,7 @@ Do not add any secret to a `VITE_` variable. Vite variables are public browser c
 
 ## 5. Run and review the first synchronization
 
-Run **Actions → Publish portfolio → Run workflow**, enable synchronization, and inspect the job result. Missing credentials, model failures or incomplete fetches must be fixed before claiming the portfolio is self-updating. The prior deployed website remains live if a run fails.
+Run **Actions → Publish portfolio → Run workflow**, enable synchronization, and inspect the job result. This explicit manual action runs even while `INSTAGRAM_SYNC_ENABLED` is unset; missing credentials cause a clear failure rather than a skipped check. Missing credentials, model failures or incomplete fetches must be fixed before claiming the portfolio is self-updating. The prior deployed website remains live if a run fails.
 
 To run locally, copy `.env.example` to `.env`, fill it in privately, and load those values into your shell. The scripts use environment variables; they do not automatically load `.env`.
 
@@ -102,14 +106,16 @@ The default policy scores at most 40 previously unassessed images per run. Large
 
 Review selections in the local interface. Approvals and pins can deliberately override AI ranking; rejection removes an image even if the AI score is high. A score or category override changes future selection. Preserve `data/overrides.json` in version control. Click **Publish locally** after editing to rebuild the selection from locally cached originals, check the local portfolio, and push the changes. If originals are missing, run synchronization locally first. Videos require manual approval and link to their original Instagram posts; no film-quality score is inferred from a thumbnail.
 
+After a successful manual synchronization and review, set `INSTAGRAM_SYNC_ENABLED` to `true` in **Settings → Secrets and variables → Actions → Variables**. Set it to `false` to pause scheduled checks later. When it is unset or `false`, scheduled workflow runs skip synchronization, build and deployment; normal pushes and manual deployments continue to work.
+
 ## 6. Keep Instagram authorization valid
 
 Long-lived Instagram tokens normally last 60 days. A valid token at least 24 hours old can be refreshed. An expired or revoked token requires authorization again.
 
 For automatic renewal, create a **fine-grained GitHub token limited to this repository** with **Secrets: write**, then save it as `TOKEN_SECRET_WRITER`. The normal workflow `GITHUB_TOKEN` cannot update repository secrets. Choose a suitable expiry for this token and set a reminder to renew it.
 
-The `Renew Instagram authorization` workflow runs on the first of each month. It refreshes the Instagram token and immediately replaces `INSTAGRAM_ACCESS_TOKEN` through `gh secret set`, passing the new value through stdin. It does not write the token to a file or print it. Do not run it on a token younger than 24 hours. Inspect its first successful run.
+First run **Actions → Renew Instagram authorization → Run workflow** manually and inspect the result. Manual renewal always performs credential checks even when scheduled renewal is disabled. After it succeeds, set the repository variable `INSTAGRAM_TOKEN_RENEWAL_ENABLED` to `true`. The enabled schedule runs on the first of each month; an unset or `false` value skips it. It refreshes the Instagram token and immediately replaces `INSTAGRAM_ACCESS_TOKEN` through `gh secret set`, passing the new value through stdin. It does not write the token to a file or print it. Do not run it on a token younger than 24 hours. Inspect its first successful run.
 
-If you prefer not to grant secret-update permission, disable that renewal workflow and refresh/re-authorize the Instagram token manually before it expires, updating the repository secret each time. Scheduled syncing cannot continue with an expired token.
+If you prefer not to grant secret-update permission, leave `INSTAGRAM_TOKEN_RENEWAL_ENABLED` unset or `false` and refresh/re-authorize the Instagram token manually before it expires, updating the repository secret each time. Scheduled syncing cannot continue with an expired token.
 
 References: [Meta token lifecycle](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login), [GitHub Actions secrets API permissions](https://docs.github.com/en/rest/actions/secrets).

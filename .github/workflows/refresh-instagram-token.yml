@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   renew:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.INSTAGRAM_TOKEN_RENEWAL_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
